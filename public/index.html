@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>testing</title>
+      <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; }
+
+    #root {
+      width: 100vw;
+      height: 100vh;
+    }
+  </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <!-- ZEGOCLOUD prebuilt SDK -->
+    <script src="https://unpkg.com/@zegocloud/zego-uikit-prebuilt/zego-uikit-prebuilt.js"></script>
+
+    <script>
+        async function startCall() {
+            // Generate a random user ID and display name
+            const userID = Math.floor(Math.random() * 10000) + "";
+            const userName = "User_" + userID;
+
+            // Determine the room ID from the URL or use default
+            const roomID = new URLSearchParams(window.location.search).get("roomID") || "test_room";
+
+            // Request a token from the backend
+            const response = await fetch("/token", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ userID }),
+            });
+
+            // Parse backend response
+            const data = await response.json();
+
+            // Build the ZEGOCLOUD kit token for production
+            const kitToken = ZegoUIKitPrebuilt.generateKitTokenForProduction(
+                data.appID,
+                data.token,
+                roomID,
+                userID,
+                userName
+            );
+
+            // Create the prebuilt SDK instance
+            const zp = ZegoUIKitPrebuilt.create(kitToken);
+
+            // Join the room with UI and behavior options
+            zp.joinRoom({
+                container: document.querySelector("#root"),
+                sharedLinks: [{
+                    name: "Join Link",
+                    url: window.location.origin + "?roomID=" + roomID,
+                }],
+                scenario: {
+                    mode: ZegoUIKitPrebuilt.VideoConference,
+                },
+                turnOnCameraWhenJoining: true,
+                turnOnMicrophoneWhenJoining: true,
+                maxUsers: 4,
+            });
+        }
+
+        startCall()
+    </script>
+
+</body>
+</html>
